@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organizador de tarefas diárias, semanais e mensais, com calendário, fichas de tarefa, presets e folhas para imprimir.">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Organizador de Tarefas</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" data-action="toggle-sidebar" aria-label="Menu principal" title="Menu principal">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="#/semana" aria-label="Organizador de Tarefas">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="4.5" width="17" height="16" rx="3.5" fill="#fff" stroke="#0b57d0"/><path d="M3.5 9.5h17" stroke="#0b57d0"/><path d="M8 14.5l2.6 2.6L16 12" stroke="#188038" stroke-width="2.2"/>
+      </svg>
+      <span>Organizador</span>
+    </a>
+    <div class="nav-group" data-cal-only>
+      <button class="btn outline" data-action="today">Hoje</button>
+      <button class="icon-btn" data-action="prev" aria-label="Período anterior" title="Anterior">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="icon-btn" data-action="next" aria-label="Período seguinte" title="Seguinte">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <h1 id="period-title"></h1>
+    <label class="search">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="search" type="search" placeholder="Pesquisar tarefas" aria-label="Pesquisar tarefas" autocomplete="off">
+    </label>
+    <button class="icon-btn" data-action="open-print" aria-label="Imprimir" title="Imprimir" data-cal-only>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>
+    </button>
+    <div class="segmented" id="view-switch" role="tablist" aria-label="Vista" data-cal-only>
+      <button role="tab" data-action="set-view" data-view="dia">Dia</button>
+      <button role="tab" data-action="set-view" data-view="semana">Semana</button>
+      <button role="tab" data-action="set-view" data-view="mes">Mês</button>
+      <button role="tab" data-action="set-view" data-view="lista">Lista</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Navegação">
+      <button class="create" data-action="new-task">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Criar
+      </button>
+      <div id="mini-cal" class="mini-cal"></div>
+      <nav id="side-nav">
+        <button data-action="nav" data-view="semana">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Calendário</button>
+        <button data-action="nav" data-view="lista">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><path d="M4 6.5l1.2 1.2 2-2.4M4 12l1.2 1.2 2-2.4M4 17.5l1.2 1.2 2-2.4"/></svg>Listas de tarefas</button>
+        <button data-action="nav" data-view="tarefas">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 12l3 3 5-6"/></svg>Todas as tarefas</button>
+        <button data-action="nav" data-view="presets">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5 12 4z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></svg>Presets e templates</button>
+        <button data-action="nav" data-view="definicoes">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Definições</button>
+      </nav>
+      <section class="side-section">
+        <h2>Presets ativos</h2>
+        <div id="preset-list"></div>
+      </section>
+      <section class="side-section">
+        <label class="preset-toggle plain">
+          <input type="checkbox" id="show-off" data-change="show-off">
+          <span class="box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="name">Mostrar desativadas</span>
+        </label>
+      </section>
+    </aside>
+    <div class="scrim" data-action="toggle-sidebar"></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <div id="print-root" aria-hidden="true"></div>
+  <noscript>Esta aplicação precisa de JavaScript para funcionar.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

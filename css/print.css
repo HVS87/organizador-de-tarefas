@@ -1,0 +1,118 @@
+/* A4 sheets. The same markup is used for the on-screen preview and for printing. */
+
+.paper {
+  background: #fff; color: #000; font: 9.5pt/1.3 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pcols: 2;
+}
+.paper.portrait { width: 210mm; min-height: 297mm; padding: 10mm; }
+.paper.landscape { width: 297mm; min-height: 210mm; padding: 10mm; --pcols: 3; }
+.paper h1, .paper h2, .paper p { margin: 0; }
+.paper em { font-style: normal; color: #444; }
+.paper small { font-size: 8pt; color: #444; font-weight: 400; }
+
+.phead { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; border-bottom: 1.5pt solid #000; padding-bottom: 1.5mm; margin-bottom: 4mm; }
+.phead h1 { font-size: 16pt; font-weight: 600; }
+.phead p { font-size: 8pt; color: #444; text-align: right; }
+
+.paper h2 { font-size: 9.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .4pt; border-bottom: .75pt solid #000; padding-bottom: .8mm; margin: 0 0 1.5mm; break-after: avoid; }
+.pcols { column-count: var(--pcols); column-gap: 6mm; }
+.psec { margin-bottom: 3.5mm; }
+.pempty { color: #666; font-size: 8.5pt; }
+
+.pi { break-inside: avoid; padding: .9mm 1.5mm; margin-bottom: .9mm; border-left: 3pt solid var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); border-radius: .8mm; }
+.pi.compact { font-size: 8.5pt; padding: .6mm 1.2mm; margin-bottom: .7mm; }
+.pl { display: flex; gap: 1.5mm; align-items: baseline; }
+.pbox { display: inline-block; width: 3.4mm; height: 3.4mm; border: .9pt solid #000; border-radius: .6mm; background: #fff; flex: none; position: relative; top: .6mm; }
+.psym { display: none; }
+.ptime { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+.ptitle { overflow-wrap: anywhere; }
+.pkids { padding-left: 5mm; margin-top: .5mm; }
+.pk { display: flex; gap: 1.5mm; align-items: baseline; font-size: 8.5pt; break-inside: avoid; margin-bottom: .4mm; }
+.pk .pbox { width: 2.8mm; height: 2.8mm; top: .4mm; }
+.pi.compact .pk { font-size: 7.5pt; }
+.pmat { font-size: 8pt; color: #333; padding-left: 5mm; }
+
+.plegend { display: flex; flex-wrap: wrap; gap: 1.5mm 5mm; margin-top: 4mm; padding-top: 2mm; border-top: .5pt solid #999; font-size: 8pt; break-inside: avoid; }
+.pswatch { display: inline-block; width: 3mm; height: 3mm; background: var(--c); border-radius: .6mm; margin-right: 1.5mm; vertical-align: -.4mm; }
+.pnotes { margin-top: 4mm; break-inside: avoid; }
+.pline { border-bottom: .5pt solid #777; height: 7mm; }
+
+/* black and white: symbols instead of colour */
+.paper.bw .psym { display: inline-block; min-width: 3.4mm; text-align: center; font-size: 8pt; flex: none; }
+.paper.bw .pi { border-left: 0; background: none; border-bottom: .5pt dotted #888; border-radius: 0; }
+.paper.bw .pswatch { display: none; }
+.paper.bw .plegend .psym { margin-right: 1mm; }
+.paper.bw .pm { border-left: 0; padding-left: 0; }
+.paper.bw .ptracker tr td.pt-name { border-left: .5pt solid #000; }
+.paper.bw .phead.task { border-bottom-color: #000; }
+
+/* week grid */
+.pweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: .75pt solid #000; border-left: .75pt solid #000; }
+.portrait .pweek { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pday { border-right: .75pt solid #000; border-bottom: .75pt solid #000; padding: 1.5mm; min-height: 46mm; }
+.landscape .pday { min-height: 62mm; }
+.pday h2 { font-size: 8.5pt; }
+.pextra { display: grid; gap: 3mm; margin-top: 4mm; }
+.pextra .pcols.tight { column-gap: 4mm; }
+
+/* routines */
+.ptracker { margin-bottom: 4mm; break-inside: avoid; }
+.ptracker table { width: 100%; border-collapse: collapse; }
+.ptracker th { font-size: 7.5pt; font-weight: 600; padding: .5mm; text-transform: uppercase; }
+.ptracker td { border: .5pt solid #000; height: 5.2mm; min-width: 4.4mm; padding: 0; }
+.ptracker td.pt-name { text-align: left; padding: .5mm 1.5mm; font-size: 8.5pt; border-left: 3pt solid var(--c); width: 46%; }
+.ptracker.many td.pt-name { width: 30%; font-size: 8pt; }
+.ptracker.many th { font-size: 6.5pt; padding: 0; }
+.ptracker td.na { background: #d4d4d4; }
+.ptracker .ptime { margin-right: 1.5mm; }
+
+/* month grid */
+.pmonth { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4mm; }
+.pmonth th { font-size: 8pt; font-weight: 600; padding: .8mm; border: .5pt solid #000; background: #f0f0f0; }
+.pmonth td { border: .5pt solid #000; vertical-align: top; height: 30mm; padding: .8mm; font-size: 7pt; line-height: 1.2; overflow: hidden; }
+.landscape .pmonth td { height: 23mm; }
+.pmonth .pwk { width: 7mm; font-size: 7pt; text-align: center; vertical-align: middle; background: #f0f0f0; }
+.pmonth td.other { background: #ececec; }
+.pnum { display: block; font-size: 9pt; font-weight: 700; margin-bottom: .4mm; }
+.pm { display: flex; gap: .8mm; align-items: baseline; border-left: 2pt solid var(--c); padding-left: .8mm; margin-bottom: .5mm; overflow-wrap: anywhere; }
+.pm .pbox { width: 2.3mm; height: 2.3mm; top: .3mm; border-width: .6pt; }
+.pm .ptime { font-weight: 700; }
+.pm .psym { font-size: 6.5pt !important; min-width: 2.6mm !important; }
+
+/* task sheet */
+.ptask, .pcover { break-after: page; }
+.ptask:last-child { break-after: auto; }
+.phead.task { display: block; border-bottom: 2.5pt solid var(--c); }
+.phead.task p { text-align: left; }
+.phead.task h1 { font-size: 18pt; }
+.ptask section { margin-top: 4.5mm; }
+.ptask section p { margin-bottom: 1mm; overflow-wrap: anywhere; }
+.pmeta { width: 100%; border-collapse: collapse; margin-top: -1mm; }
+.pmeta th { text-align: left; font-size: 8pt; font-weight: 600; color: #444; width: 22mm; padding: 1mm 2mm 1mm 0; white-space: nowrap; }
+.pmeta td { padding: 1mm 4mm 1mm 0; }
+.pstep { display: flex; gap: 2mm; align-items: baseline; margin-bottom: 1.6mm; break-inside: avoid; }
+.pstep p { font-size: 9pt; color: #222; margin-top: .4mm; }
+.plinks { margin: 0; padding-left: 5mm; }
+.plinks li { margin-bottom: 1mm; }
+.purl { font-size: 8pt; color: #333; word-break: break-all; }
+.plog { break-inside: avoid; }
+.plog table { width: 100%; border-collapse: collapse; }
+.plog th { font-size: 8pt; text-align: left; padding: 1mm; border: .5pt solid #000; background: #f0f0f0; }
+.plog td { border: .5pt solid #000; height: 8mm; }
+.plog th:nth-child(1) { width: 26mm; }
+.plog th:nth-child(2) { width: 40mm; }
+.pcover h2 { margin-top: 8mm; }
+.pcover ol { padding-left: 6mm; line-height: 1.7; }
+.pcover .pfoot { margin-top: 8mm; font-size: 8pt; color: #444; }
+
+@media screen {
+  .print-preview .ptask:not(:last-child), .print-preview .pcover { border-bottom: 1px dashed #9aa0a6; padding-bottom: 10mm; margin-bottom: 10mm; }
+}
+
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; display: block !important; }
+  body > *:not(#print-root) { display: none !important; }
+  #print-root { display: block !important; }
+  #print-root .paper { width: auto; min-height: 0; padding: 0; box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
