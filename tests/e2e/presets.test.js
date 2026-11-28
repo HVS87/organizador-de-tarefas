@@ -11,18 +11,18 @@ async function chooseFile(page, trigger, name, content) {
   await chooser.setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(content) });
 }
 
-test('adicionar os três templates a partir da galeria', withApp({}, async (page) => {
+test('adicionar os templates a partir da galeria', withApp({}, async (page) => {
   await go(page, 'presets');
   const names = await page.locator('[data-template-card] h3').allTextContents();
-  assert.deepEqual(names, ['Semana da criança', 'Limpeza da casa', 'Manutenção de eletrodomésticos']);
+  assert.deepEqual(names, ['Semana da criança', 'Limpeza da casa', 'Manutenção de eletrodomésticos', 'Pais recentes: rotinas do bebé']);
   for (const name of names) {
     await page.locator('[data-template-card]', { hasText: name }).getByRole('button', { name: 'Adicionar aos meus presets' }).click();
     await card(page, name).waitFor();
   }
-  assert.equal(await toastText(page), '«Manutenção de eletrodomésticos» adicionado aos seus presets.');
-  assert.equal(await page.locator('[data-preset-card]').count(), 4);
+  assert.equal(await toastText(page), '«Pais recentes: rotinas do bebé» adicionado aos seus presets.');
+  assert.equal(await page.locator('[data-preset-card]').count(), 5);
   assert.match(await card(page, 'Limpeza da casa').textContent(), /\d+ tarefa\(s\) e subtarefa\(s\) · Ativo/);
-  assert.equal(await page.locator('#preset-list .preset-toggle').count(), 4);
+  assert.equal(await page.locator('#preset-list .preset-toggle').count(), 5);
 
   // Adicionar o mesmo template outra vez cria uma cópia distinta.
   await page.locator('[data-template-card]', { hasText: 'Limpeza da casa' }).getByRole('button', { name: 'Adicionar aos meus presets' }).click();

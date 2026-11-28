@@ -35,10 +35,11 @@ Tarefas, subtarefas e tarefas conexas podem ser desativadas:
 
 - Conjuntos de tarefas que se ativam e desativam de uma só vez; podem estar vários ativos em simultâneo.
 - Importação e exportação em ficheiro JSON (incluindo anexos).
-- Três templates incluídos:
+- Quatro templates incluídos:
   - **Semana da criança**: mochila, refeições, escola, treinos, banho, deitar.
   - **Limpeza da casa**: rotinas diárias, semanais e mensais, e limpezas profundas trimestrais e semestrais.
   - **Manutenção de eletrodomésticos**: máquinas de lavar roupa, lavar loiça e secar roupa, grelhador a gás, ar condicionado, máquina de café, micro-ondas, forno, frigorífico, congelador, exaustor e aspirador.
+  - **Pais recentes: rotinas do bebé**: mamadas ou biberões e fraldas de 3 em 3 horas, banho de 3 em 3 dias, extração de leite, consultas e vacinas, e introdução alimentar (desativada até ser altura de começar).
 
 **Impressão**
 

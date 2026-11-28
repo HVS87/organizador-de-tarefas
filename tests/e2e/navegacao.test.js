@@ -132,7 +132,7 @@ test('vistas vazias orientam o utilizador', withApp({}, async (page) => {
   assert.match(await page.locator('.empty').textContent(), /Sem tarefas neste período/);
   await page.locator('.empty').getByRole('button', { name: 'Ver presets e templates' }).click();
   assert.equal(await page.locator('#main').getAttribute('data-view'), 'presets');
-  assert.equal(await page.locator('[data-template-card]').count(), 3);
+  assert.equal(await page.locator('[data-template-card]').count(), 4);
 }));
 
 test('as três integrações aparecem no sítio certo em cada vista', withApp({}, async (page) => {

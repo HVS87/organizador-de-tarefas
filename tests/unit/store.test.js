@@ -253,7 +253,7 @@ test('cópia de segurança: exportar, apagar tudo e repor', async () => {
 });
 
 test('templates são presets válidos e instaláveis', async () => {
-  assert.equal(TEMPLATES.length, 3);
+  assert.equal(TEMPLATES.length, 4);
   const { store } = newStore();
   for (const t of TEMPLATES) {
     assert.equal(validatePreset(t.data), true);
@@ -264,7 +264,7 @@ test('templates são presets válidos e instaláveis', async () => {
     assert.ok(mine.every((x) => !x.categoryId || store.category(x.categoryId)), 'todas as categorias existem');
     assert.ok(mine.filter((x) => x.parentId).every((x) => store.task(x.parentId)), 'todas as subtarefas têm principal');
   }
-  assert.deepEqual(store.state.presets.slice(1).map((p) => p.name), ['Semana da criança', 'Limpeza da casa', 'Manutenção de eletrodomésticos']);
+  assert.deepEqual(store.state.presets.slice(1).map((p) => p.name), ['Semana da criança', 'Limpeza da casa', 'Manutenção de eletrodomésticos', 'Pais recentes: rotinas do bebé']);
   const names = store.state.tasks.map((t) => t.title);
   for (const appliance of ['Máquina de lavar roupa', 'Máquina de lavar loiça', 'Máquina de secar roupa', 'Grelhador a gás', 'Ar condicionado', 'Máquina de café', 'Micro-ondas', 'Forno elétrico', 'Frigorífico', 'Congelador ou arca congeladora', 'Exaustor', 'Aspirador']) {
     assert.ok(names.includes(appliance), `falta ${appliance}`);
@@ -295,6 +295,40 @@ test('template de limpeza: periodicidades diária, semanal, mensal, trimestral e
   assert.ok(!titles('2027-02-01', '2027-02-28', 'month').includes('Limpeza profunda trimestral'));
   assert.ok(titles('2027-04-01', '2027-04-30', 'month').includes('Limpeza profunda semestral'));
   assert.ok(titles('2027-01-01', '2027-01-31', 'month').includes('Virar ou rodar o colchão'));
+});
+
+test('template de pais recentes: mamadas, fraldas, banho de 3 em 3 dias e introdução alimentar desativada', async () => {
+  const { store } = newStore();
+  await store.importPreset(TEMPLATES.find((t) => t.id === 'bebe').data);
+  const on = (from, to) => getOccurrences(store.state, from, to);
+  const day = on('2026-12-01', '2026-12-01');
+  const feeds = day.find((o) => o.title.startsWith('Amamentação ou biberão'));
+  assert.equal(feeds.subs.length, 8);
+  assert.equal(day.find((o) => o.title.startsWith('Mudar a fralda')).subs.length, 8);
+  assert.ok(day.some((o) => o.title === 'Extrair leite'));
+  assert.ok(day.some((o) => o.title === 'Lavar e esterilizar biberões, tetinas e bomba'));
+
+  const baths = on('2026-12-01', '2026-12-14').filter((o) => o.title === 'Dar banho ao bebé').map((o) => o.key);
+  assert.deepEqual(baths, ['2026-12-01', '2026-12-04', '2026-12-07', '2026-12-10', '2026-12-13']);
+
+  // Consultas: a verificação mensal aparece; as consultas por idade ficam à espera de data.
+  const month = on('2026-12-01', '2026-12-31').filter((o) => o.scope === 'month').map((o) => o.title);
+  assert.ok(month.includes('Confirmar no boletim as próximas consultas e vacinas'));
+  const visits = store.state.tasks.filter((t) => /^Consulta (e vacinas )?d/.test(t.title));
+  assert.equal(visits.length, 9);
+  assert.ok(visits.every((t) => t.schedule.kind === 'none'));
+
+  // A introdução alimentar vem desativada e volta ao ser reativada.
+  const solids = 'Refeição de sólidos (sopa, papa ou fruta)';
+  assert.equal(day.some((o) => o.title === solids), false);
+  const intro = store.state.tasks.find((t) => t.title === 'Introdução alimentar');
+  assert.equal(on('2026-12-01', '2026-12-01', ).length, day.length);
+  assert.equal(getOccurrences(store.state, '2026-12-01', '2026-12-01', { includeOff: true }).find((o) => o.title === solids).off, 'parent');
+  store.reactivate(intro.id, '2026-12-01');
+  const after = on('2026-12-01', '2026-12-07');
+  assert.equal(after.filter((o) => o.title === solids).length, 7);
+  assert.ok(after.some((o) => o.title === 'Introduzir um alimento novo e registar a reação'));
+  assert.equal(on('2026-11-30', '2026-11-30').some((o) => o.title === solids), false, 'antes da reativação continua desativada');
 });
 
 test('checklists do dia, da semana e do mês', () => {

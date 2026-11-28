@@ -40,6 +40,7 @@ const ICONS = {
   connect: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/>',
   backpack: '<path d="M7 9a5 5 0 0 1 10 0v10a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19V9z"/><path d="M10 5.5V4h4v1.5M9.5 14h5v3h-5zM4.5 11v6M19.5 11v6"/>',
   broom: '<path d="M19.5 3.5l-8 8"/><path d="M9 9.5l5.5 5.5-2 5.5H5l-1.5-3.5L9 9.5z"/><path d="M8 20.5l1-3M11 20.5l.5-2.5"/>',
+  bottle: '<path d="M10 3.5h4v3h-4zM8.5 6.5h7l1 3.5v8.5a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V10l1-3.5zM7.5 13h3.5M7.5 16h2.5"/>',
   plug: '<path d="M9 3.5v5M15 3.5v5M6.5 8.5h11v3.5a5.5 5.5 0 0 1-11 0V8.5zM12 17.5v3.5"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   logo: '<rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17" /><path d="M8 14.5l2.6 2.6L16 12"/>',

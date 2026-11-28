@@ -23,6 +23,8 @@ function build(prefix, preset, categories, defs) {
       id, title: d.title, categoryId: d.cat, schedule: d.when || NONE,
       description: d.desc || '', materials: d.materials || [], notes: d.notes || '', order: ++order,
       related: (d.related || []).map((r, i) => ({ id: `${id}-r${i}`, text: r.text, targetId: r.target ? `${prefix}-${r.target}` : null, offsetDays: r.offset || 0 })),
+      // Shipped switched off until the user reactivates it.
+      pauses: d.paused ? [{ id: `${id}-z`, from: '2026-01-01', until: null }] : [],
     });
     (d.subs || []).forEach((s, i) => {
       const sub = typeof s === 'string' ? { title: s } : s;
@@ -316,8 +318,90 @@ const eletro = build('el', {
   },
 ]);
 
+// ---------------------------------------------------------------------------
+
+const PEDIATRA = 'Orientações gerais: siga sempre as indicações do pediatra ou do enfermeiro de família.';
+const everyDays = (interval, time, duration) => ({ kind: 'recurring', scope: 'day', freq: 'daily', interval, start: START, time, duration });
+
+const bebe = build('bb', {
+  name: 'Pais recentes: rotinas do bebé',
+  color: '#ad1457',
+  description: 'Mamadas ou biberões, fraldas, banho, extração de leite, consultas e vacinas, e introdução alimentar. Ajuste os horários ao ritmo do bebé.',
+}, [
+  { id: 'cat-alimentacao', name: 'Alimentação do bebé', color: '#33b679', shape: '●' },
+  { id: 'cat-higiene', name: 'Higiene', color: '#039be5', shape: '◆' },
+  { id: 'cat-saude', name: 'Saúde', color: '#d93025', shape: '✚' },
+  { id: 'cat-sono', name: 'Sono e desenvolvimento', color: '#7986cb', shape: '★' },
+  { id: 'cat-logistica', name: 'Logística do bebé', color: '#795548', shape: '■' },
+  { id: 'cat-pais', name: 'Cuidar dos pais', color: '#8e24aa', shape: '▲' },
+], [
+  {
+    id: 'mamadas', title: 'Amamentação ou biberão (de 3 em 3 horas)', cat: 'cat-alimentacao', when: daily(), notes: PEDIATRA,
+    desc: 'Assinale cada mamada ou biberão. Edite as subtarefas para ajustar o número e as horas ao ritmo do bebé; em livre demanda, use-as como registo.\nSe quiser, anote ao lado a mama usada ou a quantidade de leite.',
+    materials: ['Almofada de amamentação', 'Fraldas de pano', 'Biberão e leite preparado (se aplicável)', 'Água para quem amamenta'],
+    subs: ['06h00', '09h00', '12h00', '15h00', '18h00', '21h00', '00h00', '03h00'],
+  },
+  {
+    id: 'fraldas', title: 'Mudar a fralda (de 3 em 3 horas)', cat: 'cat-higiene', when: daily(),
+    desc: 'Mudar a cada mamada e sempre que estiver suja. Limpar da frente para trás, secar bem as pregas e aplicar creme barreira se a pele estiver vermelha.',
+    materials: ['Fraldas', 'Toalhitas ou compressas com água', 'Creme barreira', 'Muda de roupa', 'Resguardo'],
+    subs: ['06h00', '09h00', '12h00', '15h00', '18h00', '21h00', '00h00', '03h00'],
+  },
+  {
+    id: 'banho', title: 'Dar banho ao bebé', cat: 'cat-higiene', when: everyDays(3, '19:00', 30),
+    desc: 'Preparar tudo antes de despir o bebé. Água a cerca de 37 °C e divisão aquecida. Nunca deixar o bebé sozinho na banheira.',
+    materials: ['Banheira', 'Termómetro de banho', 'Toalha com capuz', 'Produto de lavagem suave', 'Fralda e roupa limpas', 'Creme hidratante'],
+    subs: ['Preparar a roupa, a fralda e a toalha', 'Verificar a temperatura da água', 'Lavar, secar bem as pregas e hidratar', { title: 'Cortar as unhas', when: weekList() }],
+  },
+  { id: 'higiene-diaria', title: 'Higiene diária: rosto, olhos, nariz e pregas', cat: 'cat-higiene', when: daily(), materials: ['Compressas', 'Soro fisiológico'] },
+  {
+    id: 'extrair', title: 'Extrair leite', cat: 'cat-alimentacao', when: daily(), notes: PEDIATRA,
+    desc: 'Lavar as mãos antes de cada extração. Etiquetar cada recipiente com a data e a hora e guardar logo no frigorífico ou no congelador.',
+    materials: ['Bomba de extração', 'Recipientes ou sacos de conservação', 'Etiquetas e caneta'],
+    subs: ['Manhã', 'Tarde', 'Noite', 'Etiquetar e guardar o leite'],
+  },
+  {
+    id: 'esterilizar', title: 'Lavar e esterilizar biberões, tetinas e bomba', cat: 'cat-alimentacao', when: daily('21:30', 20),
+    materials: ['Escovilhão', 'Detergente', 'Esterilizador'],
+  },
+  { id: 'vitamina', title: 'Dar a vitamina D (se prescrita)', cat: 'cat-saude', when: daily('09:00', 5) },
+  { id: 'barriga', title: 'Tempo de barriga para baixo (acordado e vigiado)', cat: 'cat-sono', when: daily(), desc: 'Vários períodos curtos ao longo do dia, sempre com o bebé acordado e com um adulto ao lado.' },
+  { id: 'deitar', title: 'Rotina de deitar', cat: 'cat-sono', when: daily('20:00', 30), subs: ['Baixar a luz e o ruído', 'Última mamada ou biberão', 'Deitar de barriga para cima'] },
+  { id: 'peso', title: 'Registar o peso e as medidas no boletim', cat: 'cat-saude', when: weekList() },
+  { id: 'roupa', title: 'Lavar a roupa do bebé', cat: 'cat-logistica', when: weekly([2, 5]) },
+  { id: 'berco', title: 'Mudar os lençóis do berço', cat: 'cat-logistica', when: weekList() },
+  { id: 'stock', title: 'Repor o stock: fraldas, toalhitas, soro e leite', cat: 'cat-logistica', when: weekList() },
+  { id: 'saco', title: 'Rever e repor o saco de passeio', cat: 'cat-logistica', when: weekList(), materials: ['Fraldas', 'Toalhitas', 'Resguardo', 'Muda de roupa', 'Fralda de pano', 'Biberão ou leite (se aplicável)'] },
+  { id: 'roupa-serve', title: 'Separar a roupa que deixou de servir', cat: 'cat-logistica', when: monthList() },
+  {
+    id: 'consultas', title: 'Consultas e vacinas do bebé', cat: 'cat-saude', notes: PEDIATRA,
+    desc: 'Idades habituais das consultas de vigilância e das vacinas do programa nacional. Confirme sempre as datas no boletim de saúde e no centro de saúde.\nPara cada consulta marcada, edite a subtarefa correspondente: escolha «Pontual», a data e a hora, e ela passa a aparecer no calendário.',
+    materials: ['Boletim de saúde infantil', 'Boletim de vacinas', 'Lista de dúvidas para a consulta'],
+    subs: [
+      { title: 'Confirmar no boletim as próximas consultas e vacinas', when: monthList() },
+      ...['Consulta da 1.ª semana de vida', 'Consulta do 1.º mês', 'Consulta e vacinas dos 2 meses', 'Consulta e vacinas dos 4 meses', 'Consulta e vacinas dos 6 meses', 'Consulta dos 9 meses', 'Consulta e vacinas dos 12 meses', 'Consulta dos 15 meses', 'Consulta e vacinas dos 18 meses'].map((title) => ({ title, when: NONE })),
+    ],
+  },
+  {
+    id: 'intro', title: 'Introdução alimentar', cat: 'cat-alimentacao', paused: true, notes: PEDIATRA,
+    desc: 'Este grupo vem desativado: reative-o quando o pediatra indicar o início da diversificação alimentar (habitualmente entre os 4 e os 6 meses).\nIntroduzir um alimento novo de cada vez e manter alguns dias antes do seguinte, para identificar reações. O leite continua a ser o alimento principal.',
+    materials: ['Cadeira de refeição', 'Colher macia', 'Babete', 'Tigela'],
+    subs: [
+      { title: 'Refeição de sólidos (sopa, papa ou fruta)', when: daily('12:30', 30) },
+      { title: 'Introduzir um alimento novo e registar a reação', when: weekList() },
+      { title: 'Planear e preparar as sopas e papas da semana', when: weekList() },
+      { title: 'Rever com o pediatra os alimentos seguintes', when: monthList() },
+    ],
+  },
+  { id: 'descanso', title: 'Descansar enquanto o bebé dorme', cat: 'cat-pais', when: daily() },
+  { id: 'refeicoes-pais', title: 'Refeições e água para quem cuida', cat: 'cat-pais', when: daily() },
+  { id: 'turnos', title: 'Combinar os turnos da noite e as tarefas da semana', cat: 'cat-pais', when: weekly([0]) },
+  { id: 'pos-parto', title: 'Marcar ou confirmar a consulta de revisão pós-parto', cat: 'cat-pais', when: { kind: 'once', scope: 'month', date: START } },
+]);
+
 export const TEMPLATES = [
   { id: 'crianca', icon: 'backpack', data: crianca },
   { id: 'limpeza', icon: 'broom', data: limpeza },
   { id: 'eletro', icon: 'plug', data: eletro },
+  { id: 'bebe', icon: 'bottle', data: bebe },
 ];
